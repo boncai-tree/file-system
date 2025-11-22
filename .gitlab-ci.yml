@@ -1,0 +1,26 @@
+workflow:
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
+
+stages:
+  - quality-check
+  - test
+
+Code checks:
+  stage: quality-check
+  image: ghcr.io/ct-itmo/os-lite/ci-checks:latest
+  script:
+    - git config --global --add safe.directory '*'
+    - ./ci-extra/check-line-breaks.sh
+    - ./ci-extra/check-shfmt.sh
+    - ./ci-extra/check-clang-format.sh
+
+Tests:
+  stage: test
+  image: ghcr.io/ct-itmo/os-lite/hw4-checker:latest
+  timeout: 3m
+  needs:
+    - job: Code checks
+  script:
+    - ./src/_setup.bash
+    - /workspace/tmain --suite file-system
