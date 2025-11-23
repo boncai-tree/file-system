@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
-set -euo pipefail
+set -uo pipefail
 # ВНИМАНИЕ: строки выше удалять нельзя!
