@@ -4,6 +4,7 @@ workflow:
 
 stages:
   - quality-check
+  - build
   - test
 
 Code checks:
@@ -14,6 +15,22 @@ Code checks:
     - ./ci-extra/check-line-breaks.sh
     - ./ci-extra/check-shfmt.sh
     - ./ci-extra/check-clang-format.sh
+  interruptible: true
+
+Build:
+  stage: build
+  image: ghcr.io/ct-itmo/os-lite/hw4-checker:latest
+  rules:
+    - exists:
+      - src/*.c
+  script:
+    - ./src/build.sh
+  artifacts:
+    paths:
+      - build/
+    expire_in: 2h
+  interruptible: true
+
 
 Tests:
   stage: test
@@ -21,6 +38,7 @@ Tests:
   timeout: 3m
   needs:
     - job: Code checks
+    - job: Build
+      optional: true
   script:
-    - ./src/_setup.bash
     - /workspace/tmain --suite file-system
